@@ -309,7 +309,7 @@
       <span class="kicker">01 — About</span>
       <h2 style="margin-bottom:22px;">Practical over theoretical, always.</h2>
       <p>I'm a final-year B.Tech Information Technology student at JSS Academy of Technical Education, Noida, graduating with the 2027 batch. Problem-solving is what pulls me in — whether that's a tricky DSA problem or a model that refuses to converge — and I'm constantly picking up new technologies to build with.</p>
-      <p>That hands-on drive took me on-site to Tata Power, Mumbai, where I worked across the full ML lifecycle — data cleaning, feature engineering, model benchmarking, and visualization — on real power market datasets. It's the same energy currently powering TrustGuard, my privacy-preserving federated fraud detection platform.</p>
+      <p>That hands-on drive took me on-site to Tata Power, Mumbai, where I worked across the full ML lifecycle — data cleaning, feature engineering, model benchmarking, and visualization — on real power market datasets. It's the same energy currently powering TrustGuard, my fraud detection platform.</p>
       <p>I'm now looking for an internship or full-time role where I can grow across Data Science, Data Analytics, Machine Learning, and Software Development — bringing this same build-first energy with me.</p>
     </div>
     <div class="reveal stat-grid">
@@ -372,12 +372,13 @@
 
       <div class="card featured reveal">
         <div>
-          <span class="flag">Flagship · In progress</span>
+          <span class="flag">Flagship</span>
           <h3>TrustGuard</h3>
-          <p>A privacy-preserving federated fraud detection platform combining homomorphic encryption (TenSEAL) with federated learning (Flower framework), trained across the IEEE-CIS Fraud Detection Kaggle dataset — built on a structured 10-week roadmap.</p>
+          <p>A fraud detection platform built on the IEEE-CIS Fraud Detection dataset, using a tuned LightGBM model served through a FastAPI backend for real-time transaction scoring.</p>
           <div class="tags">
-            <span class="tag">TenSEAL</span><span class="tag">Flower</span><span class="tag">Federated Learning</span><span class="tag">Homomorphic Encryption</span>
+            <span class="tag">LightGBM</span><span class="tag">FastAPI</span><span class="tag">Fraud Detection</span>
           </div>
+          <div class="links"><a href="https://trustguard-bice.vercel.app/" target="_blank">Live demo →</a></div>
         </div>
         <div class="featured-visual"><canvas id="fedviz" width="260" height="160"></canvas></div>
       </div>
@@ -440,8 +441,7 @@
       <span class="skill-chip">Seaborn</span>
       <span class="skill-chip">Power BI</span>
       <span class="skill-chip">Tableau</span>
-      <span class="skill-chip">TenSEAL</span>
-      <span class="skill-chip">Flower (Federated Learning)</span>
+      <span class="skill-chip">FastAPI</span>
       <span class="skill-chip">DSA</span>
     </div>
   </div>
@@ -454,7 +454,7 @@
       <h2>Let's build something together.</h2>
       <p>Actively looking for Data Science / ML internship roles across Delhi NCR. Reach out — I reply fast.</p>
       <div class="contact-links">
-        <a href="mailto:priyanshi2912s@gmail.com" class="btn btn-primary">Email me</a>
+        <a href="https://mail.google.com/mail/?view=cm&fs=1&to=priyanshi2912s@gmail.com&su=Portfolio%20Inquiry" target="_blank" class="btn btn-primary">Email me</a>
         <a href="https://www.linkedin.com/in/priyanshi-shukla-ambitious-coder" target="_blank" class="btn btn-ghost">LinkedIn</a>
       </div>
     </div>
@@ -477,7 +477,7 @@ const io = new IntersectionObserver((entries)=>{
 },{threshold:.15});
 reveals.forEach(r=>io.observe(r));
 
-const roles = ["Data Scientist","Software Developer","ML Engineer","Federated Learning Builder","Competitive Programmer"];
+const roles = ["Data Scientist","Software Developer","ML Engineer","Fraud Detection Builder","Competitive Programmer"];
 const typeEl = document.getElementById('roleType');
 let ri=0, ci=0, deleting=false;
 function typeLoop(){
@@ -544,24 +544,33 @@ function step(){
 }
 step();
 
-// TrustGuard mini federated-learning visual
+// TrustGuard mini visual — transaction stream scored for fraud
 const fc = document.getElementById('fedviz');
 if(fc){
   const fctx = fc.getContext('2d');
-  const clients = [[40,30],[220,30],[40,130],[220,130]];
-  const server = [130,80];
+  const lanes = [30, 65, 100, 130];
+  const txns = lanes.map((y,i)=>({ y, x: -20 - i*60, flagged: i%3===1 }));
   function drawFed(t){
     fctx.clearRect(0,0,260,160);
-    clients.forEach((c,i)=>{
-      const pulse = (Math.sin(t/500+i)+1)/2;
-      fctx.strokeStyle = `rgba(230,57,80,${0.2+pulse*0.35})`;
-      fctx.lineWidth=1.5;
-      fctx.beginPath(); fctx.moveTo(c[0],c[1]); fctx.lineTo(server[0],server[1]); fctx.stroke();
-      fctx.fillStyle='#FF8FAB';
-      fctx.beginPath(); fctx.arc(c[0],c[1],4,0,Math.PI*2); fctx.fill();
+    // scoring line
+    fctx.strokeStyle = 'rgba(230,57,80,0.25)';
+    fctx.lineWidth = 1;
+    fctx.beginPath(); fctx.moveTo(190,10); fctx.lineTo(190,150); fctx.stroke();
+    fctx.fillStyle = '#8A1538';
+    fctx.font = '9px monospace';
+    fctx.fillText('MODEL', 172, 8);
+
+    txns.forEach(tx=>{
+      tx.x += 1.1;
+      if(tx.x > 280) tx.x = -20;
+      const scored = tx.x > 190;
+      fctx.fillStyle = scored && tx.flagged ? '#E63950' : (scored ? '#2DBE8F' : '#FF8FAB');
+      fctx.beginPath(); fctx.arc(tx.x, tx.y, 5, 0, Math.PI*2); fctx.fill();
+      if(scored && tx.flagged){
+        fctx.strokeStyle = 'rgba(230,57,80,0.5)';
+        fctx.beginPath(); fctx.arc(tx.x, tx.y, 9, 0, Math.PI*2); fctx.stroke();
+      }
     });
-    fctx.fillStyle='#E63950';
-    fctx.beginPath(); fctx.arc(server[0],server[1],7,0,Math.PI*2); fctx.fill();
     requestAnimationFrame(drawFed);
   }
   requestAnimationFrame(drawFed);
