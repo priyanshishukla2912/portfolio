@@ -368,51 +368,7 @@
       <span class="kicker">03 — Projects</span>
       <h2>Things I've built end-to-end.</h2>
     </div>
-    <div class="proj-grid">
-
-      <div class="card featured reveal">
-        <div>
-          <span class="flag">Flagship</span>
-          <h3>TrustGuard</h3>
-          <p>A fraud detection platform built on the IEEE-CIS Fraud Detection dataset, using a tuned LightGBM model served through a FastAPI backend for real-time transaction scoring.</p>
-          <div class="tags">
-            <span class="tag">LightGBM</span><span class="tag">FastAPI</span><span class="tag">Fraud Detection</span>
-          </div>
-          <div class="links"><a href="https://trustguard-bice.vercel.app/" target="_blank">Live demo →</a></div>
-        </div>
-        <div class="featured-visual"><canvas id="fedviz" width="260" height="160"></canvas></div>
-      </div>
-
-      <div class="card reveal">
-        <span class="flag">Flagship product</span>
-        <h3>NextOffer</h3>
-        <p>AI-powered placement intelligence platform, trained on real-world placement data to predict placement probability, salary, and ATS scores. Built end-to-end with a SQLite data layer, Python backend, and Streamlit front end in an object-oriented, modular structure — plus a chatbot for personalized interview guidance.</p>
-        <div class="tags"><span class="tag">Streamlit</span><span class="tag">Random Forest</span><span class="tag">SQLite</span><span class="tag">OOP</span></div>
-        <div class="links"><a href="https://next-offer-by-priyanshi.streamlit.app/" target="_blank">Live demo →</a></div>
-      </div>
-
-      <div class="card reveal">
-        <span class="flag">Time-series ML</span>
-        <h3>Power Market Analytics &amp; MCP Prediction</h3>
-        <p>Cleaned and engineered features from 4 years of large, unstructured GDAM/RTM/MCP datasets, running correlation analysis and time-based trend extraction. Benchmarked Linear Regression, Random Forest, and LightGBM for next-day Market Clearing Price prediction, beating baseline RMSE, plus dashboards to summarize insights for the Data Science team.</p>
-        <div class="tags"><span class="tag">LightGBM</span><span class="tag">Pandas</span><span class="tag">Matplotlib</span></div>
-      </div>
-
-      <div class="card reveal">
-        <span class="flag">Computer vision</span>
-        <h3>Train Number Recognition from Video</h3>
-        <p>A video-processing pipeline for moving train footage — extracting 4,000+ frames from a 4-minute clip, applying frame selection and denoising filters, then combining OpenCV preprocessing with EasyOCR and PyTesseract for number-plate extraction.</p>
-        <div class="tags"><span class="tag">OpenCV</span><span class="tag">EasyOCR</span><span class="tag">PyTesseract</span></div>
-      </div>
-
-      <div class="card reveal">
-        <span class="flag">Analytics</span>
-        <h3>GDAM Analysis</h3>
-        <p>Exploratory and statistical analysis of Green Day-Ahead Market data, surfacing pricing and demand patterns to support forecasting work.</p>
-        <div class="tags"><span class="tag">SQL</span><span class="tag">Power BI</span><span class="tag">EDA</span></div>
-      </div>
-
-    </div>
+    <div class="proj-grid" id="projGrid"></div>
   </div>
 </section>
 
@@ -493,7 +449,7 @@ function typeLoop(){
 }
 typeLoop();
 
-document.querySelectorAll('.card').forEach(card=>{
+function attachHover(card){
   card.addEventListener('mousemove', (e)=>{
     const r = card.getBoundingClientRect();
     const x = e.clientX - r.left, y = e.clientY - r.top;
@@ -504,7 +460,7 @@ document.querySelectorAll('.card').forEach(card=>{
     card.style.transform = `perspective(700px) rotateX(${rx}deg) rotateY(${ry}deg)`;
   });
   card.addEventListener('mouseleave', ()=>{ card.style.transform = 'none'; });
-});
+}
 
 // hero network canvas — pink/red particle graph
 const canvas = document.getElementById('network');
@@ -545,6 +501,7 @@ function step(){
 step();
 
 // TrustGuard mini visual — transaction stream scored for fraud
+function startFedViz(){
 const fc = document.getElementById('fedviz');
 if(fc){
   const fctx = fc.getContext('2d');
@@ -575,6 +532,7 @@ if(fc){
   }
   requestAnimationFrame(drawFed);
 }
+}
 
 // experience slideshow — auto-advance
 (function(){
@@ -594,6 +552,70 @@ if(fc){
     slides[idx].classList.add('active');
     dots[idx].classList.add('active');
   }, 2800);
+})();
+// ---- Projects: build cards from projects-manual.json + projects-auto.json ----
+function makeCard(p){
+  const card = document.createElement('div');
+  card.className = 'card reveal' + (p.featured ? ' featured' : '');
+  const body = p.featured ? document.createElement('div') : card;
+
+  if(p.flag){
+    const flag = document.createElement('span');
+    flag.className = 'flag'; flag.textContent = p.flag; body.appendChild(flag);
+  }
+  const h3 = document.createElement('h3'); h3.textContent = p.title; body.appendChild(h3);
+  const desc = document.createElement('p'); desc.textContent = p.description || ''; body.appendChild(desc);
+
+  const tags = document.createElement('div'); tags.className = 'tags';
+  (p.tags || []).forEach(t=>{
+    const tag = document.createElement('span'); tag.className = 'tag'; tag.textContent = t; tags.appendChild(tag);
+  });
+  body.appendChild(tags);
+
+  if((p.links || []).length){
+    const links = document.createElement('div'); links.className = 'links';
+    p.links.forEach(l=>{
+      const a = document.createElement('a');
+      a.href = l.url; a.target = '_blank'; a.rel = 'noopener';
+      a.textContent = l.label + ' →'; links.appendChild(a);
+    });
+    body.appendChild(links);
+  }
+
+  if(p.featured){
+    card.appendChild(body);
+    const vis = document.createElement('div'); vis.className = 'featured-visual';
+    vis.innerHTML = '<canvas id="fedviz" width="260" height="160"></canvas>';
+    card.appendChild(vis);
+  }
+  return card;
+}
+
+async function loadJSON(path){
+  try{
+    const res = await fetch(path, {cache:'no-cache'});
+    if(!res.ok) return [];
+    return await res.json();
+  }catch(e){ return []; }
+}
+
+(async function loadProjects(){
+  const grid = document.getElementById('projGrid');
+  if(!grid) return;
+  const [manual, auto] = await Promise.all([loadJSON('projects-manual.json'), loadJSON('projects-auto.json')]);
+  const seen = new Set(manual.map(p=>p.title.trim().toLowerCase()));
+  const all = manual.concat(auto.filter(p=>!seen.has(p.title.trim().toLowerCase())));
+  if(!all.length){
+    grid.innerHTML = '<p style="color:var(--muted)">Projects could not be loaded right now. Please refresh.</p>';
+    return;
+  }
+  all.forEach(p=>{
+    const card = makeCard(p);
+    grid.appendChild(card);
+    attachHover(card);
+    io.observe(card);
+  });
+  startFedViz();
 })();
 </script>
 </body>
