@@ -1,0 +1,42 @@
+[
+  {
+    "title": "TrustGuard",
+    "flag": "Flagship",
+    "featured": true,
+    "description": "A fraud detection platform built on the IEEE-CIS Fraud Detection dataset, using a tuned LightGBM model served through a FastAPI backend for real-time transaction scoring.",
+    "tags": ["LightGBM", "FastAPI", "Fraud Detection"],
+    "links": [{ "label": "Live demo", "url": "https://trustguard-bice.vercel.app/" }]
+  },
+  {
+    "title": "NextOffer",
+    "flag": "Flagship product",
+    "featured": false,
+    "description": "AI-powered placement intelligence platform, trained on real-world placement data to predict placement probability, salary, and ATS scores. Built end-to-end with a SQLite data layer, Python backend, and Streamlit front end in an object-oriented, modular structure — plus a chatbot for personalized interview guidance.",
+    "tags": ["Streamlit", "Random Forest", "SQLite", "OOP"],
+    "links": [{ "label": "Live demo", "url": "https://next-offer-by-priyanshi.streamlit.app/" }]
+  },
+  {
+    "title": "Power Market Analytics & MCP Prediction",
+    "flag": "Time-series ML",
+    "featured": false,
+    "description": "Cleaned and engineered features from 4 years of large, unstructured GDAM/RTM/MCP datasets, running correlation analysis and time-based trend extraction. Benchmarked Linear Regression, Random Forest, and LightGBM for next-day Market Clearing Price prediction, beating baseline RMSE, plus dashboards to summarize insights for the Data Science team.",
+    "tags": ["LightGBM", "Pandas", "Matplotlib"],
+    "links": []
+  },
+  {
+    "title": "Train Number Recognition from Video",
+    "flag": "Computer vision",
+    "featured": false,
+    "description": "A video-processing pipeline for moving train footage — extracting 4,000+ frames from a 4-minute clip, applying frame selection and denoising filters, then combining OpenCV preprocessing with EasyOCR and PyTesseract for number-plate extraction.",
+    "tags": ["OpenCV", "EasyOCR", "PyTesseract"],
+    "links": []
+  },
+  {
+    "title": "GDAM Analysis",
+    "flag": "Analytics",
+    "featured": false,
+    "description": "Exploratory and statistical analysis of Green Day-Ahead Market data, surfacing pricing and demand patterns to support forecasting work.",
+    "tags": ["SQL", "Power BI", "EDA"],
+    "links": []
+  }
+]
