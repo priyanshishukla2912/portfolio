@@ -1,0 +1,95 @@
+name: Update projects from GitHub
+
+on:
+  schedule:
+    - cron: "0 2 * * *"   # every day at 2:00 AM UTC
+  workflow_dispatch:       # lets you run it by hand from the Actions tab
+
+permissions:
+  contents: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out the portfolio repo
+        uses: actions/checkout@v4
+
+      - name: Build projects-auto.json from repos tagged "portfolio"
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          python3 - <<'PY'
+          import json, os, urllib.request
+
+          USER = "priyanshishukla2912"
+          SELF_REPO = "portfolio"
+          TOPIC = "portfolio"
+          OUT = "projects-auto.json"
+
+          NICE = {
+              "python": "Python", "django": "Django", "sqlite": "SQLite", "fastapi": "FastAPI",
+              "lightgbm": "LightGBM", "pythonanywhere": "PythonAnywhere", "streamlit": "Streamlit",
+              "opencv": "OpenCV", "tensorflow": "TensorFlow", "pytorch": "PyTorch", "scikit-learn": "Scikit-learn",
+              "javascript": "JavaScript", "typescript": "TypeScript", "nextjs": "Next.js", "react": "React",
+              "mysql": "MySQL", "postgresql": "PostgreSQL", "mongodb": "MongoDB", "html": "HTML", "css": "CSS",
+              "ml": "ML", "ai": "AI", "llm": "LLM", "rag": "RAG", "api": "API", "sql": "SQL",
+          }
+
+          def pretty_tag(t):
+              return NICE.get(t, t.replace("-", " ").title())
+
+          def pretty_name(n):
+              return n.replace("-", " ").replace("_", " ").title()
+
+          def get(url):
+              req = urllib.request.Request(url, headers={"Accept": "application/vnd.github+json", "User-Agent": "portfolio-updater"})
+              token = os.environ.get("GITHUB_TOKEN")
+              if token:
+                  req.add_header("Authorization", "Bearer " + token)
+              with urllib.request.urlopen(req) as r:
+                  return json.load(r)
+
+          repos, page = [], 1
+          while True:
+              chunk = get(f"https://api.github.com/users/{USER}/repos?per_page=100&type=owner&sort=pushed&page={page}")
+              repos += chunk
+              if len(chunk) < 100:
+                  break
+              page += 1
+
+          projects = []
+          for r in repos:
+              if r["name"] == SELF_REPO or r.get("fork") or r.get("archived"):
+                  continue
+              if TOPIC not in (r.get("topics") or []):
+                  continue
+              links = []
+              if r.get("homepage"):
+                  links.append({"label": "Live demo", "url": r["homepage"]})
+              links.append({"label": "Code", "url": r["html_url"]})
+              tags = [pretty_tag(t) for t in r["topics"] if t != TOPIC]
+              projects.append({
+                  "title": pretty_name(r["name"]),
+                  "flag": r.get("language") or "Project",
+                  "featured": False,
+                  "description": r.get("description") or "",
+                  "tags": tags,
+                  "links": links,
+              })
+
+          new = json.dumps(projects, indent=2, ensure_ascii=False) + "\n"
+          old = open(OUT, encoding="utf-8").read() if os.path.exists(OUT) else ""
+          if new != old:
+              open(OUT, "w", encoding="utf-8").write(new)
+              print(f"Updated {OUT}: {len(projects)} project(s)")
+          else:
+              print("No changes")
+          PY
+
+      - name: Save the file if it changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add projects-auto.json
+          git diff --cached --quiet || (git commit -m "Update projects from GitHub" && git push)
