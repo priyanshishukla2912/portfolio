@@ -1,1 +1,24 @@
-[]
+[
+  {
+    "title": "Hostel Marketplace",
+    "flag": "Python",
+    "featured": false,
+    "description": "Invite-only buy/sell/thrift marketplace for JSS Girls Hostel residents, with listings, photo uploads, search filters and in-app chat. Built with Django.",
+    "tags": [
+      "Django",
+      "Python",
+      "PythonAnywhere",
+      "SQLite"
+    ],
+    "links": [
+      {
+        "label": "Live demo",
+        "url": "https://jssghbazaar.pythonanywhere.com/"
+      },
+      {
+        "label": "Code",
+        "url": "https://github.com/priyanshishukla2912/hostel-marketplace"
+      }
+    ]
+  }
+]
